@@ -5,6 +5,8 @@ Build command:
 
 cd /home/seth/starch-linux
 
+./compile
+
 
 Clear output directory:
 
