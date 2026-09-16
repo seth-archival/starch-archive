@@ -5,7 +5,11 @@ Build command:
 
 cd /home/seth/starch-linux
 
-./compile
+sudo ./clean.sh work
+
+sudo ./clean.sh work
+./build.sh --build
+
 
 
 Clear output directory:
