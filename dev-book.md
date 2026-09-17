@@ -6,7 +6,6 @@ Build command:
 cd /home/seth/starch-linux
 
 sudo ./clean.sh work
-
 sudo ./clean.sh work
 ./build.sh --build
 
