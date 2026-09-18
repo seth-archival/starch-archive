@@ -2,9 +2,39 @@
 
 Starch is an Arch-based KDE Plasma Wayland system in development. The profile includes a first Calamares online installer for a minimal Plasma system. The owner confirms that installation and installed-system boot now succeed (2026-09-12).
 
-**Handoff updated: 2026-09-12. This dev log is the maintained home for current
+**Handoff updated: 2026-09-18. This dev log is the maintained home for current
 status, build results, testing, and next actions. Update it after each meaningful
 change or test.**
+
+### Live credentials, development packages and local branding — source checks passed, ISO rebuild pending, 2026-09-18
+
+The live-image account setup now assigns `liveuser` the password `root` with
+`chpasswd` instead of deleting its password. This is deliberately limited to
+the disposable live environment; installed users still choose their own
+credentials, installed sudo still requires authentication, and root remains
+locked on installed systems. The live SSH configuration already enables
+password authentication. The credential is present as plaintext in
+`archiso/profile/airootfs/usr/local/lib/starch/setup-live-user`, so it must be
+treated as a public development-image credential rather than a secret. A unit
+test now guards the requested live password configuration.
+
+The live profile and installed-system package manifest now explicitly request
+`base-devel`, `qt6-base`, `cmake`, `jxrlib`, `libavif`, and `libheif`. Pacman
+resolves and installs their transitive dependencies during mkarchiso and
+pacstrap respectively. All six package names resolved against the locally
+configured package databases. Manifest tests now require the packages in both
+environments. This expands the installed system beyond the earlier minimal
+runtime package scope and is intentional per owner request.
+
+The new repository-root `starch-branding/` directory is local input and is now
+ignored through `/starch-branding/` in `.gitignore`; the rule covers the folder
+and all future contents without ignoring similarly named directories elsewhere.
+
+Verification for these changes: all 32 unit tests passed, Bash syntax validation
+for the live-user setup passed, package dependency resolution completed, and
+`git diff --check` passed. A full ISO rebuild and boot/install test have not yet
+been run, so the new live credential and package set remain pending runtime
+validation.
 
 ### Installer presentation update — package built; ISO/VM test pending, 2026-09-12
 
