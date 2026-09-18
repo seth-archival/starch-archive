@@ -9,6 +9,10 @@ sudo ./clean.sh work
 sudo ./clean.sh work
 ./build.sh --build
 
+cd ~/starch-work/starch-linux
+sudo ./clean.sh work
+./build.sh --build
+
 
 
 Clear output directory:
