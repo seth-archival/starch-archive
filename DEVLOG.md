@@ -36,6 +36,80 @@ for the live-user setup passed, package dependency resolution completed, and
 been run, so the new live credential and package set remain pending runtime
 validation.
 
+The owner later supplied `starch-branding/starchlinux_v2.png` as the official
+Starch Linux logo. A 64-by-64 RGBA copy is tracked at
+`calamares/branding/starch/starchlinux.png` and is now the Calamares
+`productBanner`. Calamares displays this field at the image's native dimensions,
+so the installer copy is deliberately resized from the 1000-by-1000 local
+source to fit the welcome page. The generated placeholder `banner.svg` was
+removed. The ignored `starch-branding/` directory remains the local source-asset
+location; the installer copy is tracked and included in profile staging. All 32
+unit tests passed after the replacement, including checks for the configured
+filename, PNG signature, and 64-by-64 dimensions. The separate Calamares schema
+validator could not start in the host environment because its Python
+`jsonschema` dependency is absent; a full ISO build remains pending.
+
+An installation attempt then stopped in final target validation with
+`Missing or incorrectly installed Linux Update Utility file` for
+`usr/local/bin/linux-update-utility.AppImage`. Inspection of the generated
+Archiso tree found the file in the installer target overlay at the correct
+66,058,744-byte size but mode `0644`; the pre-Archiso staged copy was `0755`.
+Archiso applies its default mode to nested overlay files unless they are listed
+in `profiledef.sh`, so `shutil.copytree()` propagated a non-executable AppImage
+to the installed target. The profile now explicitly preserves `0755` on the
+nested target-overlay AppImage, and the bootstrap job defensively reapplies
+`0755` after copying the overlay. Target validation continues to require that
+exact executable mode. This correction requires a new ISO; the already-built
+image retains the faulty nested mode.
+
+### nftables workstation firewall — source checks passed, ISO rebuild pending, 2026-09-18
+
+The live environment and installed system now explicitly include `nftables`,
+install the same `/etc/nftables.conf`, and enable `nftables.service`. The
+dual-stack `inet` ruleset is a conservative daily-workstation baseline: input
+and forwarding default to drop, output defaults to accept, loopback and
+established/related traffic are accepted, invalid traffic is dropped, IPv4 and
+IPv6 ICMP are accepted for diagnostics, path-MTU discovery and IPv6 control
+traffic, and DHCPv4/DHCPv6 client replies are accepted. No unsolicited inbound
+application ports are opened. Services such as SSH, KDE Connect, inbound file
+sharing, local development servers, VM/container forwarding, or printer
+discovery may require deliberate follow-up rules when they are intended.
+
+The ruleset follows the Netfilter workstation pattern and uses one `inet` table
+for IPv4 and IPv6. The installer validates the syntax before enabling the
+service and again during final target validation. Generated-live validation
+requires the ruleset and enabled service link. The ruleset passed `nft --check`
+inside an isolated user/network namespace; all 33 unit tests, Python/Bash syntax
+checks, package resolution, `./build.sh --check`, and `git diff --check` passed.
+A full ISO build and live/installed runtime firewall test remain pending.
+
+### Automatic KDE wallpaper library — source checks passed, 2026-09-18
+
+The repository-root `wallpapers/` directory is now a tracked build input. Every
+regular image beneath it with an AVIF, BMP, GIF, JPEG, JXL, PNG, SVG, TIFF, or
+WebP extension is converted at staging time into a separate Plasma wallpaper
+package under `/usr/share/wallpapers`. Each package contains KDE metadata and a
+`contents/images` payload, so it appears in Plasma's standard Image wallpaper
+chooser. Source filenames are converted into user-visible wallpaper names;
+subdirectories are supported, and a relative-path hash prevents same-named
+images from colliding.
+
+Wallpaper packages are written to both the live filesystem and the installer's
+explicit target overlay. The installer therefore carries the same KDE library
+into the installed system without copying the live account or other live-only
+state. `build.sh` snapshots the complete wallpaper input directory before
+staging, includes it in the installer source archive, and rejects a symlinked
+input root. Image symlinks are rejected by the staging helper. Adding or
+replacing an image requires rebuilding the ISO; the automation does not watch
+the directory at runtime. No wallpaper is forced as the user's current desktop
+background merely by adding it to the library.
+
+Verification: all 34 unit tests passed, including live/installed package
+generation from a nested mixed-case image filename; Python and Bash syntax,
+`./build.sh --check`, and `git diff --check` also passed. The source directory
+contains no wallpaper images yet, so chooser display and a real image package
+remain pending the next ISO/VM test.
+
 ### Installer presentation update — package built; ISO/VM test pending, 2026-09-12
 
 The Calamares welcome and installation pages now have Starch-branded content
