@@ -2,9 +2,120 @@
 
 Starch is an Arch-based KDE Plasma Wayland system in development. The profile includes a first Calamares online installer for a minimal Plasma system. The owner confirms that installation and installed-system boot now succeed (2026-09-12).
 
-**Handoff updated: 2026-09-18. This dev log is the maintained home for current
+**Handoff updated: 2026-09-23. This dev log is the maintained home for current
 status, build results, testing, and next actions. Update it after each meaningful
 change or test.**
+
+### Baloo defaults and Starch boot splashes — source checks passed, runtime verification pending, 2026-09-23
+
+Recorded the owner's requested changes to disable Baloo indexing by default
+and replace the installed system's Arch splash with a small, centered Starch
+logo, including support for BIOS installations. These changes were implemented
+in the preceding work session and checked against the current source during
+this documentation update. The public source repository is currently clean at
+`b830de1` (`fixed bluetooth, baloo and arch branding`). This entry documents
+the Baloo and splash work; it does not establish Bluetooth runtime results.
+
+**Baloo default.** The profile now supplies
+`archiso/profile/airootfs/etc/skel/.config/baloofilerc` with:
+
+```ini
+[Basic Settings]
+Indexing-Enabled=false
+```
+
+The build-time live account receives this setting from `/etc/skel` when its
+home is created. `scripts/build/stage-installer.py` also explicitly allowlists
+the file into `usr/share/starch-installer/target-overlay`. The bootstrap job
+copies that overlay into the installed root before Calamares creates the user,
+so new installed accounts inherit the same default. The intent is to avoid
+Baloo's automatic file indexing and the memory use reported by the owner.
+There has been no before/after memory measurement.
+
+This is a user configuration default, not a package removal or service mask.
+Users can enable indexing later. It does not modify existing home directories,
+stop an already-running indexer, or purge an existing index. A rebuilt image
+is needed to carry the default into future live sessions and installations.
+Indexed file/content search will be unavailable while indexing is disabled.
+
+**Installed UEFI splash.** The installer previously generated the Linux LTS
+mkinitcpio preset with `--splash /usr/share/systemd/bootctl/splash-arch.bmp`.
+`scripts/installer/configure.py` now selects
+`--splash /usr/share/starch/splash-starch.bmp`. The tracked bitmap is at
+`archiso/profile/airootfs/usr/share/starch/splash-starch.bmp`; staging copies it
+into the target overlay before the installed kernel image is generated.
+
+The splash uses the existing official installer logo from
+`calamares/branding/starch/starchlinux.png` at its native 64×64 pixel size.
+ImageMagick converted it into an uncompressed 24-bit BMP, flattening its
+transparency onto black without resizing or redrawing the artwork. The
+resulting file is 12,342 bytes. The systemd EFI stub centers the bitmap on the
+display; the image itself is small rather than a screen-sized background.
+The UKI remains `/boot/efi/EFI/Linux/starch-linux-lts.efi`, launched by Limine.
+The installed preset retains the splash path for subsequent kernel rebuilds.
+This is the EFI stub's early splash, not a newly added full-boot animation;
+its duration and transition to console output or SDDM remain untested.
+
+**Installed BIOS splash.** BIOS boots load the kernel and initramfs directly
+through Limine and cannot use the EFI stub's embedded bitmap. The BIOS path
+therefore uses Plymouth with a small static Starch theme:
+
+- `scripts/installer/preflight.py` appends `plymouth` to the resolved package
+  selection for non-EFI installation, unless already selected. This occurs
+  before package resolution and before the selection is saved for pacstrap.
+  The shared minimal manifest was not expanded to require Plymouth on UEFI.
+- `scripts/installer/configure.py` adds the `plymouth` mkinitcpio hook after
+  `kms`, with `systemd` already earlier in the hook list. It runs
+  `plymouth-set-default-theme starch` inside the target before `mkinitcpio -P`.
+- `scripts/installer/limine.py` adds `quiet splash` to the BIOS kernel command
+  line, retaining the root UUID, ext4 root type, kernel and initramfs paths.
+- The theme source lives under
+  `archiso/profile/airootfs/usr/share/plymouth/themes/starch/` as
+  `starch.plymouth` and `starch.script`. Staging copies the theme into the
+  target overlay and copies the existing installer PNG into it as `logo.png`.
+- The script draws the native-size logo at the horizontal and vertical
+  center on black, without animation or scaling. A message callback draws
+  messages received from Plymouth below the logo.
+
+Plymouth is selected and enabled through the initramfs only for the BIOS
+installation path. UEFI retains the existing EFI-stub mechanism. The live ISO
+boot menus were not changed by either splash implementation. Graphical BIOS
+rendering depends on a working KMS/framebuffer driver; text fallback and Escape
+to reveal boot text still need verification on a booted system. The current
+installer does not offer encryption; encrypted-volume prompt behavior is not
+covered by this theme work.
+
+**Verification recorded from implementation.** The initial Baloo edit passed
+`git diff --check`. After the UEFI splash change, all 20 installer unit tests
+passed, the BMP dimensions/format were inspected, and the diff check passed.
+After BIOS support was added, all 22 installer tests passed using
+`PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/unit -p test_installer.py`,
+and `git diff --check` passed again. Tests cover firmware-dependent Plymouth
+selection, theme selection before initramfs generation, hook ordering, BIOS
+boot arguments and staging of the theme files with an identical logo payload.
+The existing UEFI configuration and installer isolation tests also passed.
+These are mocked installer/source checks, not execution of Plymouth or a real
+target kernel build. The full unit suite, full ISO build, Plymouth rendering,
+and BIOS/UEFI boot tests were not performed as part of these changes. This
+documentation update inspected the source but did not rerun those tests.
+
+**Next runtime checks.** Build a fresh ISO and record its run ID and verified
+checksum. Confirm Baloo indexing is disabled in the live account and in a new
+installed account. Test separate UEFI and BIOS installations with the ISO
+detached on reboot: verify the small centered logo, successful transition to
+SDDM/Plasma, and absence of the former Arch splash. For BIOS, also confirm
+Plymouth is installed, the Starch theme is present in the generated initramfs,
+and Escape exposes boot text. Check persistence after a kernel/initramfs
+rebuild. Record firmware, display resolution, VM graphics adapter or physical
+GPU, exact failures and logs rather than treating source checks as proof of
+visual behavior. Older owner-confirmed installation success predates these
+defaults and does not validate them.
+
+`docs/boot-splash.md` in the public source repository records the two boot
+paths and the command for regenerating the BMP. Historical GRUB references
+below describe older project states; the current installed bootloader is
+Limine, with a UKI on UEFI and a kernel/initramfs pair on BIOS. No new ISO
+identity or successful runtime result is asserted by this entry.
 
 ### Live credentials, development packages and local branding — source checks passed, ISO rebuild pending, 2026-09-18
 
