@@ -30,4 +30,4 @@ The package list for Calamares is in manifests/minimal-packages.txt
 
 luu-input is for packaging luu for release, folder needs to have app image and icon
 
-starch-branding is self explanatory
+starch-branding is self explanatory /calamares/branding
