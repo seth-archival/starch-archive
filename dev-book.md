@@ -31,3 +31,9 @@ The package list for Calamares is in manifests/minimal-packages.txt
 luu-input is for packaging luu for release, folder needs to have app image and icon
 
 starch-branding is self explanatory /calamares/branding
+
+
+Live system naming is in: /starch-linux/archiso/profile/airootfs/etc/os-release
+Also change the name for Live in: /starch-linux/tests/unit/test_live_profile.py
+
+Installed system naming is in /starch-linux/scripts/installer/configure.py
