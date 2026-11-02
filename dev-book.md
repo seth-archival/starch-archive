@@ -37,3 +37,6 @@ Live system naming is in: /starch-linux/archiso/profile/airootfs/etc/os-release
 Also change the name for Live in: /starch-linux/tests/unit/test_live_profile.py
 
 Installed system naming is in /starch-linux/scripts/installer/configure.py
+
+
+Detailed implementation and maintenance guides: [Development documentation](docs/README.md).
