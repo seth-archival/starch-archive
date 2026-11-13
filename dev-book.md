@@ -7,6 +7,8 @@ cd ~/starch-work/starch-linux
 ./build.sh --check
 ./build.sh --build
 ```
+rm -rf starch-out
+mkdir starch-out
 
 Output: `starch-out/run-*/`; logs: `build/logs/`. To clear build work:
 `sudo ./clean.sh work`.
