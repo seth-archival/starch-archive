@@ -1,42 +1,20 @@
-Dev book:
+# Dev book
 
+From the source checkout:
 
-Build command:
-
-cd /home/seth/starch-linux
-
-sudo ./clean.sh work
-sudo ./clean.sh work
-./build.sh --build
-
+```sh
 cd ~/starch-work/starch-linux
-sudo ./clean.sh work
-./build.sh --build
-
-
-
-Clear output directory:
-
-rm -rf starch-out
-mkdir starch-out
-
-
-Preflight checks:
-
 ./build.sh --check
+./build.sh --build
+```
 
+Output: `starch-out/run-*/`; logs: `build/logs/`. To clear build work:
+`sudo ./clean.sh work`.
 
-The package list for Calamares is in manifests/minimal-packages.txt
+- Installed packages: `manifests/minimal-packages.txt`, adjusted by `scripts/installer/profiles.py`.
+- Live packages and files: `archiso/profile/`.
+- Installer branding: `calamares/branding/starch/`.
+- Update utility input: exactly one AppImage and one SVG in `luu-input/`.
+- OS identity: live `archiso/profile/airootfs/etc/os-release`; installed `scripts/installer/configure.py`.
 
-luu-input is for packaging luu for release, folder needs to have app image and icon
-
-starch-branding is self explanatory /calamares/branding
-
-
-Live system naming is in: /starch-linux/archiso/profile/airootfs/etc/os-release
-Also change the name for Live in: /starch-linux/tests/unit/test_live_profile.py
-
-Installed system naming is in /starch-linux/scripts/installer/configure.py
-
-
-Detailed implementation and maintenance guides: [Development documentation](docs/README.md).
+See [current system](docs/system-overview.md) and [development docs](docs/README.md).

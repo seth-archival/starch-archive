@@ -2,7 +2,9 @@
 
 Starch uses upstream keyboard implementations rather than a Starch keyboard
 application. `plasma-keyboard` and `qt6-virtualkeyboard` are installed in both
-the live image and the installed system.
+the live image and KDE Plasma LTS installations.
+For COSMIC LTS and Lite behavior, see the
+[current keyboard guide](../../starch-linux/docs/virtual-keyboard.md).
 
 KWin owns the input-method lifecycle. New Plasma users receive:
 
