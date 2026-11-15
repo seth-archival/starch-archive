@@ -4,9 +4,10 @@ From the source checkout:
 
 ```sh
 cd ~/starch-work/starch-linux
-./build.sh --check
 ./build.sh --build
 ```
+./build.sh --check
+
 rm -rf starch-out
 mkdir starch-out
 
