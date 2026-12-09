@@ -8,6 +8,8 @@ cd ~/starch-work/starch-linux
 ```
 ./build.sh --check
 
+./clean.sh cache
+
 rm -rf starch-out
 mkdir starch-out
 
